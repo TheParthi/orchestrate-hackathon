@@ -65,3 +65,10 @@ def test_logging_redacts(tmp_path, monkeypatch):
     text = p.read_text()
     assert "supersecretvalue123" not in text and "sk-abcdef" not in text
     assert json.loads(text.splitlines()[0])["event"] == "t"
+
+
+def test_inspect_json_with_bom(tmp_path):
+    p = tmp_path / "bom.json"
+    p.write_bytes(b'\xef\xbb\xbf[{"id": 1}]')
+    info = inspect_input.inspect_file(p)
+    assert info["records"] == 1 and not info["malformed"]

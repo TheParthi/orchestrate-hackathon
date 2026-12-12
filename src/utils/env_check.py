@@ -13,7 +13,9 @@ DEPS = ["pytest", "pytest_cov", "pydantic", "dotenv", "httpx", "ruff"]
 DIRS = ["outputs", "logs", "transcripts", "submission", "challenge/input"]
 
 
-def check(required_env: list[str] | None = None) -> list[tuple[str, bool, str]]:
+def check(
+    required_env: list[str] | None = None, root: Path = ROOT, dirs: list[str] | None = None
+) -> list[tuple[str, bool, str]]:
     res: list[tuple[str, bool, str]] = []
     res.append(("python>=3.10", sys.version_info >= (3, 10), sys.version.split()[0]))
     res.append(("virtualenv active", sys.prefix != sys.base_prefix, sys.prefix))
@@ -25,8 +27,8 @@ def check(required_env: list[str] | None = None) -> list[tuple[str, bool, str]]:
             res.append((f"import {m}", False, str(e)))
     for v in required_env or []:
         res.append((f"env {v}", bool(os.environ.get(v)), "set" if os.environ.get(v) else "missing"))
-    for d in DIRS:
-        p = ROOT / d
+    for d in DIRS if dirs is None else dirs:
+        p = Path(root) / d
         try:
             with tempfile.NamedTemporaryFile(dir=p, delete=True):
                 pass

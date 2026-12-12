@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import io
 import json
 import sys
 from pathlib import Path
@@ -16,7 +17,7 @@ def detect(path: Path) -> str:
         return "json"
     if ext in (".csv", ".tsv"):
         return "csv"
-    head = path.read_text(encoding="utf-8", errors="replace")[:2000].lstrip()
+    head = path.read_text(encoding="utf-8-sig", errors="replace")[:2000].lstrip()
     if head.startswith(("{", "[")):
         return "json"
     return "text"
@@ -26,7 +27,7 @@ def inspect_file(path: Path) -> dict:
     path = Path(path)
     kind = detect(path)
     info: dict = {"file": str(path), "type": kind, "bytes": path.stat().st_size, "malformed": []}
-    text = path.read_text(encoding="utf-8", errors="replace")
+    text = path.read_text(encoding="utf-8-sig", errors="replace")
     if kind == "json":
         try:
             data = json.loads(text)
@@ -54,7 +55,7 @@ def inspect_file(path: Path) -> dict:
         info["records"], info["fields"] = n, sorted(fields)
     elif kind == "csv":
         delim = "\t" if path.suffix.lower() == ".tsv" else ","
-        rows = list(csv.reader(text.splitlines(), delimiter=delim))
+        rows = list(csv.reader(io.StringIO(text, newline=""), delimiter=delim))
         if rows:
             header = rows[0]
             info["fields"] = header

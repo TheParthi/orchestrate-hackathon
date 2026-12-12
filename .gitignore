@@ -23,5 +23,9 @@ submission/*
 # challenge data may be large/private; review before committing
 challenge/input/*
 !challenge/input/.gitkeep
+challenge/problem_statement/*
+!challenge/problem_statement/.gitkeep
+challenge/reference/*
+!challenge/reference/.gitkeep
 .DS_Store
 Thumbs.db
